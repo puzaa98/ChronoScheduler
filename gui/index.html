@@ -73,6 +73,7 @@
         <button class="tab-btn active" onclick="openTab('tab-input', this)">1. Setup</button>
         <button class="tab-btn" onclick="openTab('tab-gantt', this)">2. Gantt Chart</button>
         <button class="tab-btn" onclick="openTab('tab-metrics', this)">3. Analytics & Logs</button>
+<button class="tab-btn" onclick="openTab('tab-whatif', this); renderExperimentTable()">4. What-if Lab</button>
     </div>
 
     <div id="tab-input" class="page-container active">
@@ -147,6 +148,59 @@
             <pre id="outputLog">Awaiting simulation...</pre>
         </div>
     </div>
+
+<div id="tab-whatif" class="page-container">
+    <div class="glass-panel">
+        <h2 style="color: var(--cyan); margin-bottom: 10px;">What-if Experiment Lab</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">
+            Change Arrival Time or Burst Time and compare results.
+        </p>
+
+        <h3 style="color: var(--violet);">Modify Process Data</h3>
+
+        <table id="experimentTable">
+            <thead>
+                <tr>
+                    <th>Process</th>
+                    <th>Original AT</th>
+                    <th>New AT</th>
+                    <th>Original BT</th>
+                    <th>New BT</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div style="margin-top: 20px;">
+            <label>Experiment Time Quantum</label>
+            <input type="number" id="experimentQuantum" min="1" value="2">
+        </div>
+
+        <button class="btn btn-violet" onclick="runWhatIfExperiment()">
+            Compare Original vs Modified
+        </button>
+
+        <h3 style="color: var(--cyan); margin-top: 30px;">Comparison Results</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Original</th>
+                    <th>Modified</th>
+                </tr>
+            </thead>
+            <tbody id="comparisonResults">
+                <tr>
+                    <td colspan="3">Run an experiment to see results.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <pre id="experimentStatus" style="margin-top: 20px;">Waiting for experiment...</pre>
+    </div>
+</div>
+
 
     <script>
         let processes = [];
@@ -258,6 +312,155 @@
                 document.getElementById('ganttChart').innerText = "Error: Is the C++ Server running?";
             }
         }
-    </script>
+
+function renderExperimentTable() {
+    const tbody = document.querySelector('#experimentTable tbody');
+    tbody.innerHTML = '';
+
+    if (processes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">Add processes in Setup first.</td></tr>';
+        return;
+    }
+
+    processes.forEach((p, index) => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${p.id}</td>
+                <td>${p.arrival}</td>
+                <td>
+                    <input type="number" min="0"
+                    id="newArrival${index}" value="${p.arrival}">
+                </td>
+                <td>${p.burst}</td>
+                <td>
+                    <input type="number" min="1"
+                    id="newBurst${index}" value="${p.burst}">
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById('experimentQuantum').value =
+        document.getElementById('timeQuantum').value || 2;
+}
+
+async function getExperimentResult(data) {
+    const response = await fetch('http://localhost:8080/run', {
+        method: 'POST',
+        body: data
+    });
+
+    if (!response.ok) {
+        throw new Error('Server request failed.');
+    }
+
+    const rawData = await response.text();
+
+    if (!rawData.includes('@@@')) {
+        throw new Error('Invalid server response.');
+    }
+
+    const output = rawData.split('@@@')[0];
+
+    const wt = output.match(/Average Waiting Time:\s*([\d.]+)/);
+    const tat = output.match(/Average Turnaround Time:\s*([\d.]+)/);
+    const rt = output.match(/Average Response Time:\s*([\d.]+)/);
+
+    if (!wt || !tat || !rt) {
+        throw new Error('Could not read simulation metrics.');
+    }
+
+    return {
+        wt: parseFloat(wt[1]),
+        tat: parseFloat(tat[1]),
+        rt: parseFloat(rt[1])
+    };
+}
+
+
+async function runWhatIfExperiment() {
+    if (processes.length === 0) {
+        alert('Add processes in Setup first!');
+        return;
+    }
+
+    const status = document.getElementById('experimentStatus');
+    const resultTable = document.getElementById('comparisonResults');
+
+    const algo = document.getElementById('algorithm').value;
+    const originalQuantum = document.getElementById('timeQuantum').value;
+    const modifiedQuantum = document.getElementById('experimentQuantum').value;
+
+    if (algo === 'round_robin' &&
+        (!originalQuantum || Number(originalQuantum) <= 0 ||
+         !modifiedQuantum || Number(modifiedQuantum) <= 0)) {
+        alert('Enter valid time quantum values!');
+        return;
+    }
+
+    const original = processes.map(p => ({
+        id: p.id,
+        arrival: p.arrival,
+        burst: p.burst
+    }));
+
+    const modified = original.map((p, index) => ({
+        id: p.id,
+        arrival: Number(document.getElementById('newArrival' + index).value),
+        burst: Number(document.getElementById('newBurst' + index).value)
+    }));
+
+    if (modified.some(p =>
+        !Number.isInteger(p.arrival) ||
+        !Number.isInteger(p.burst) ||
+        p.arrival < 0 ||
+        p.burst <= 0
+    )) {
+        alert('Arrival Time must be 0 or greater and Burst Time must be positive.');
+        return;
+    }
+
+    const makeRequest = (data, q) =>
+        algo + '|' + q + '|' +
+        data.map(p => `${p.arrival},${p.burst}`).join(';');
+
+    status.innerText = 'Running original and modified simulations...';
+
+    try {
+        const originalResult = await getExperimentResult(
+            makeRequest(original, originalQuantum)
+        );
+
+        const modifiedResult = await getExperimentResult(
+            makeRequest(modified, modifiedQuantum)
+        );
+
+        resultTable.innerHTML = `
+            <tr>
+                <td>Average Waiting Time</td>
+                <td>${originalResult.wt.toFixed(2)}</td>
+                <td>${modifiedResult.wt.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Average Turnaround Time</td>
+                <td>${originalResult.tat.toFixed(2)}</td>
+                <td>${modifiedResult.tat.toFixed(2)}</td>
+            </tr>
+            <tr>
+                <td>Average Response Time</td>
+                <td>${originalResult.rt.toFixed(2)}</td>
+                <td>${modifiedResult.rt.toFixed(2)}</td>
+            </tr>
+        `;
+
+        status.innerText = 'Experiment completed successfully!';
+
+    } catch (error) {
+        status.innerText = 'Error: ' + error.message +
+            '\nMake sure the C++ server is running.';
+    }
+}
+
+</script>
 </body>
 </html>
