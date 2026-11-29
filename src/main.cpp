@@ -1,190 +1,190 @@
 #include <iostream>
 #include <vector>
+#include <string>
+#include <sstream>
 #include <iomanip>
+#include <cmath>
+#include "../include/httplib.h"
+#include "../include/algorithms.h"
 
 using namespace std;
 
-struct Process {
-    int id;
-    int arrivalTime;
-    int burstTime;
-    int completionTime;
-    int turnaroundTime;
-    int waitingTime;
-};
+// Helper to parse processes from string
+vector<Process> parseProcesses(string dataStr) {
+    vector<Process> processes;
+    stringstream ss(dataStr);
+    string processStr;
+    int id = 1;
 
-// ==========================================
-// 1. FCFS ALGORITHM
-// ==========================================
-void calculateFCFS(vector<Process> processes) {
-    int currentTime = 0;
-    double totalWT = 0;
-    double totalTAT = 0;
-
-    cout << "\n--- [FCFS DECISION EXPLAINER LOG] ---" << endl;
-
-    for (size_t i = 0; i < processes.size(); i++) {
-        if (currentTime < processes[i].arrivalTime) {
-            cout << "CPU Idle from time " << currentTime << " to " << processes[i].arrivalTime << endl;
-            currentTime = processes[i].arrivalTime;
-        }
-
-        cout << "Time " << currentTime << ": CPU selected P" << processes[i].id 
-             << " (Burst: " << processes[i].burstTime << "). Reason: First in queue." << endl;
-
-        processes[i].completionTime = currentTime + processes[i].burstTime;
-        processes[i].turnaroundTime = processes[i].completionTime - processes[i].arrivalTime;
-        processes[i].waitingTime = processes[i].turnaroundTime - processes[i].burstTime;
-
-        currentTime = processes[i].completionTime;
-        totalWT += processes[i].waitingTime;
-        totalTAT += processes[i].turnaroundTime;
+    while (getline(ss, processStr, ';')) {
+        stringstream pss(processStr);
+        string a, b, p;
+        getline(pss, a, ',');
+        getline(pss, b, ',');
+        getline(pss, p, ',');
+        
+        Process proc;
+        proc.id = id++;
+        proc.arrivalTime = stoi(a);
+        proc.burstTime = stoi(b);
+        proc.priority = p.empty() ? 1 : stoi(p);
+        proc.remainingTime = proc.burstTime;
+        proc.startTime = 0; 
+        proc.firstStartTime = -1; 
+        proc.completionTime = 0;
+        proc.responseTime = 0;
+        proc.turnaroundTime = 0;
+        proc.waitingTime = 0;
+        processes.push_back(proc);
     }
-
-    cout << "\n--- FCFS SCHEDULING RESULTS ---" << endl;
-    cout << left << setw(10) << "Process" << setw(10) << "Arrival" << setw(10) << "Burst" 
-         << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" << endl;
-
-    for (const auto& p : processes) {
-        cout << left << "P" << setw(9) << p.id << setw(10) << p.arrivalTime << setw(10) << p.burstTime 
-             << setw(15) << p.completionTime << setw(15) << p.turnaroundTime << setw(10) << p.waitingTime << endl;
-    }
-
-    cout << "\nAverage Waiting Time: " << (totalWT / processes.size()) << endl;
-    cout << "Average Turnaround Time: " << (totalTAT / processes.size()) << endl;
-
-    cout << "\n--- GANTT CHART (FCFS) ---" << endl;
-    cout << "0 ";
-    for (const auto& p : processes) cout << "|  P" << p.id << "  |";
-    cout << endl << "  ";
-    int timeDisplay = 0;
-    for (const auto& p : processes) {
-        timeDisplay += p.burstTime; 
-        cout << left << setw(7) << timeDisplay;
-    }
-    cout << endl;
+    return processes;
 }
 
-// ==========================================
-// 2. SJF ALGORITHM
-// ==========================================
-void calculateSJF(vector<Process> processes) {
-    int currentTime = 0;
-    int completed = 0;
-    int n = processes.size();
-    double totalWT = 0, totalTAT = 0;
-    vector<bool> isCompleted(n, false); 
-    vector<int> executionOrder;
-
-    cout << "\n--- [SJF DECISION EXPLAINER LOG] ---" << endl;
-
-    while (completed != n) {
-        int shortestIndex = -1;
-        int minBurst = 999999;
-
-        for (int i = 0; i < n; i++) {
-            if (processes[i].arrivalTime <= currentTime && !isCompleted[i]) {
-                if (processes[i].burstTime < minBurst) {
-                    minBurst = processes[i].burstTime;
-                    shortestIndex = i;
-                }
-                else if (processes[i].burstTime == minBurst) {
-                    if (processes[i].arrivalTime < processes[shortestIndex].arrivalTime) {
-                        shortestIndex = i;
-                    }
-                }
-            }
-        }
-
-        if (shortestIndex == -1) {
-            currentTime++;
-            continue;
-        }
-
-        int idx = shortestIndex;
-        cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id 
-             << " (Burst: " << processes[idx].burstTime << "). Reason: Shortest burst among available." << endl;
-
-        processes[idx].completionTime = currentTime + processes[idx].burstTime;
-        processes[idx].turnaroundTime = processes[idx].completionTime - processes[idx].arrivalTime;
-        processes[idx].waitingTime = processes[idx].turnaroundTime - processes[idx].burstTime;
-
-        totalWT += processes[idx].waitingTime;
-        totalTAT += processes[idx].turnaroundTime;
-
-        currentTime = processes[idx].completionTime;
-        isCompleted[idx] = true;
-        completed++;
-        executionOrder.push_back(idx);
+// Helper to calculate CPU Util & Throughput
+string getSystemMetrics(vector<GanttBlock>& gantt) {
+    if (gantt.empty()) return "CPU Utilization: 0%\nThroughput: 0.00\nContext Switches: 0\n";
+    int endTime = gantt.back().end;
+    int busyTime = 0;
+    int contextSwitches = 0;
+    
+    for (size_t i = 0; i < gantt.size(); i++) {
+        if (gantt[i].pid != 0) busyTime += (gantt[i].end - gantt[i].start);
+        if (i > 0 && gantt[i].pid != gantt[i-1].pid) contextSwitches++;
     }
+    
+    double util = ((double)busyTime / endTime) * 100;
+    double throughput = (double)gantt.size() / endTime; 
 
-    cout << "\n--- SJF SCHEDULING RESULTS ---" << endl;
-    cout << left << setw(10) << "Process" << setw(10) << "Arrival" << setw(10) << "Burst" 
-         << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" << endl;
-
-    for (const auto& p : processes) {
-        cout << left << "P" << setw(9) << p.id << setw(10) << p.arrivalTime << setw(10) << p.burstTime 
-             << setw(15) << p.completionTime << setw(15) << p.turnaroundTime << setw(10) << p.waitingTime << endl;
-    }
-
-    cout << "\nAverage Waiting Time: " << (totalWT / n) << endl;
-    cout << "Average Turnaround Time: " << (totalTAT / n) << endl;
-
-    cout << "\n--- GANTT CHART (SJF) ---" << endl;
-    cout << "0 ";
-    for (int idx : executionOrder) cout << "|  P" << processes[idx].id << "  |";
-    cout << endl << "  ";
-    int timeDisplay = 0;
-    for (int idx : executionOrder) {
-        timeDisplay = processes[idx].completionTime;
-        cout << left << setw(7) << timeDisplay;
-    }
-    cout << endl;
+    stringstream ss;
+    ss << "CPU Utilization: " << fixed << setprecision(2) << util << "%\n";
+    ss << "Throughput: " << fixed << setprecision(2) << throughput << " processes/unit\n";
+    ss << "Context Switches: " << contextSwitches << "\n";
+    return ss.str();
 }
 
-// ==========================================
-// MAIN FUNCTION (The Menu)
-// ==========================================
 int main() {
-    int n;
-    cout << "Enter the number of processes: ";
-    cin >> n;
+    httplib::Server svr;
 
-    vector<Process> processes(n);
+    // Endpoint for Single Algorithm Run
+    svr.Post("/run", [](const httplib::Request& req, httplib::Response& res) {
+        string body = req.body;
+        size_t p1 = body.find('|');
+        string algo = body.substr(0, p1);
+        size_t p2 = body.find('|', p1 + 1);
+        int quantum = stoi(body.substr(p1 + 1, p2 - p1 - 1));
+        
+        vector<Process> processes = parseProcesses(body.substr(p2 + 1));
+        vector<GanttBlock> gantt;
 
-    for (int i = 0; i < n; i++) {
-        processes[i].id = i + 1;
-        cout << "Enter Arrival Time for P" << i + 1 << ": ";
-        cin >> processes[i].arrivalTime;
-        cout << "Enter Burst Time for P" << i + 1 << ": ";
-        cin >> processes[i].burstTime;
-    }
+        stringstream buffer;
+        streambuf* oldCout = cout.rdbuf(buffer.rdbuf());
 
-    int choice;
-    do {
-        cout << "\n===================================" << endl;
-        cout << "   CHRONOSCHEDULER - MAIN MENU" << endl;
-        cout << "===================================" << endl;
-        cout << "1. Run FCFS Algorithm" << endl;
-        cout << "2. Run SJF Algorithm" << endl;
-        cout << "0. Exit" << endl;
-        cout << "Enter your choice: ";
-        cin >> choice;
+        if (algo == "fcfs") calculateFCFS(processes, gantt);
+        else if (algo == "sjf") calculateSJF(processes, gantt);
+        else if (algo == "round_robin") roundRobin(processes, quantum, gantt);
+        else if (algo == "srtf") calculateSRTF(processes, gantt);
+        else if (algo == "priority_preemptive") runPreemptivePriority(processes, gantt);
+        else if (algo == "priority_non_preemptive") runNonPreemptivePriority(processes, gantt);
 
-        switch (choice) {
-            case 1:
-                calculateFCFS(processes);
-                break;
-            case 2:
-                calculateSJF(processes);
-                break;
-            case 0:
-                cout << "Exiting ChronoScheduler. Goodbye!" << endl;
-                break;
-            default:
-                cout << "Invalid choice. Please try again." << endl;
+        cout.rdbuf(oldCout); 
+        string outputText = buffer.str();
+        
+        outputText += "\n--- SYSTEM METRICS ---\n" + getSystemMetrics(gantt) + "\n";
+
+        string ganttData = "";
+        for (const auto& block : gantt) {
+            ganttData += "P" + to_string(block.pid) + "," + to_string(block.start) + "," + to_string(block.end) + "|";
         }
-    } while (choice != 0);
+
+        res.set_header("Access-Control-Allow-Origin", "*");
+        res.set_content(outputText + "@@@" + ganttData, "text/plain");
+    });
+
+    // Endpoint for Comparison & Recommendation
+    svr.Post("/compare", [](const httplib::Request& req, httplib::Response& res) {
+        string body = req.body;
+        
+        // Read the dynamic quantum from the request
+        size_t delimiterPos = body.find('|');
+        int compareQuantum = stoi(body.substr(0, delimiterPos));
+        string dataStr = body.substr(delimiterPos + 1);
+
+        string algos[] = {"fcfs", "sjf", "srtf", "round_robin", "priority_preemptive", "priority_non_preemptive"};
+        string names[] = {"FCFS", "SJF", "SRTF", "Round Robin (Q=" + to_string(compareQuantum) + ")", "Priority (Preemptive)", "Priority (Non-Preemptive)"};
+        
+        stringstream result;
+        result << left << setw(25) << "Algorithm" << setw(15) << "Avg WT" << setw(15) << "Avg TAT" << setw(15) << "Avg RT" << endl;
+        result << string(70, '-') << endl;
+
+        double bestWT = 999999, bestTAT = 999999, bestRT = 999999;
+        vector<string> bestWTNames, bestTATNames, bestRTNames;
+
+        for (int i = 0; i < 6; i++) {
+            vector<Process> procs = parseProcesses(dataStr);
+            vector<GanttBlock> gantt;
+            
+            stringstream buffer;
+            streambuf* oldCout = cout.rdbuf(buffer.rdbuf());
+
+            if (algos[i] == "fcfs") calculateFCFS(procs, gantt);
+            else if (algos[i] == "sjf") calculateSJF(procs, gantt);
+            else if (algos[i] == "srtf") calculateSRTF(procs, gantt);
+            else if (algos[i] == "round_robin") roundRobin(procs, compareQuantum, gantt);
+            else if (algos[i] == "priority_preemptive") runPreemptivePriority(procs, gantt);
+            else if (algos[i] == "priority_non_preemptive") runNonPreemptivePriority(procs, gantt);
+
+            cout.rdbuf(oldCout);
+
+            double wt = 0, tat = 0, rt = 0;
+            for (const auto& p : procs) {
+                wt += p.waitingTime;
+                tat += p.turnaroundTime;
+                rt += p.responseTime;
+            }
+            int n = procs.size();
+            if (n > 0) { wt /= n; tat /= n; rt /= n; }
+
+            result << left << setw(25) << names[i] << setw(15) << fixed << setprecision(2) << wt << setw(15) << tat << setw(15) << rt << endl;
+
+            // Check for ties
+            if (wt < bestWT - 0.01) { bestWT = wt; bestWTNames.clear(); bestWTNames.push_back(names[i]); }
+            else if (abs(wt - bestWT) <= 0.01) bestWTNames.push_back(names[i]);
+
+            if (tat < bestTAT - 0.01) { bestTAT = tat; bestTATNames.clear(); bestTATNames.push_back(names[i]); }
+            else if (abs(tat - bestTAT) <= 0.01) bestTATNames.push_back(names[i]);
+
+            if (rt < bestRT - 0.01) { bestRT = rt; bestRTNames.clear(); bestRTNames.push_back(names[i]); }
+            else if (abs(rt - bestRT) <= 0.01) bestRTNames.push_back(names[i]);
+        }
+
+        auto printWinners = [](string goal, vector<string>& names, double score) {
+            string res = "Goal: " + goal + " -> ";
+            if (names.empty()) return res + "None\n";
+            for (size_t i = 0; i < names.size(); i++) {
+                res += names[i];
+                if (i < names.size() - 1) res += " & ";
+            }
+            // Truncate float to 2 decimal places for clean display
+            stringstream scoreStr;
+            scoreStr << fixed << setprecision(2) << score;
+            res += " (Score: " + scoreStr.str() + ")\n";
+            return res;
+        };
+
+        result << "\n=== RECOMMENDATION ENGINE ===\n";
+        result << printWinners("Lowest Waiting Time", bestWTNames, bestWT);
+        result << printWinners("Lowest Turnaround", bestTATNames, bestTAT);
+        result << printWinners("Lowest Response", bestRTNames, bestRT);
+
+        res.set_header("Access-Control-Allow-Origin", "*");
+        res.set_content(result.str(), "text/plain");
+    });
+
+    cout << "=================================================" << endl;
+    cout << "ChronoScheduler Server is running on http://localhost:8080" << endl;
+    cout << "=================================================" << endl;
+    
+    svr.listen("localhost", 8080);
 
     return 0;
 }
