@@ -5,12 +5,10 @@
 
 using namespace std;
 
-void calculateSJF(vector<Process>& processes) {
-    int currentTime = 0;
-    int completed = 0;
+void calculateSJF(vector<Process>& processes, vector<GanttBlock>& gantt) {
+    int currentTime = 0, completed = 0;
     int n = processes.size();
     double totalWT = 0, totalTAT = 0, totalRT = 0;
-    
     vector<bool> isCompleted(n, false); 
 
     cout << "\n--- [SJF DECISION EXPLAINER LOG] ---" << endl;
@@ -25,41 +23,38 @@ void calculateSJF(vector<Process>& processes) {
                     minBurst = processes[i].burstTime;
                     shortestIndex = i;
                 } else if (processes[i].burstTime == minBurst) {
-                    if (processes[i].arrivalTime < processes[shortestIndex].arrivalTime) {
-                        shortestIndex = i;
-                    }
+                    if (processes[i].arrivalTime < processes[shortestIndex].arrivalTime) shortestIndex = i;
                 }
             }
         }
 
         if (shortestIndex == -1) {
+            gantt.push_back({0, currentTime, currentTime + 1}); // Idle 1 unit
             currentTime++;
             continue;
         }
 
         int idx = shortestIndex;
         processes[idx].startTime = currentTime;
+        processes[idx].firstStartTime = currentTime;
 
-        cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id 
-             << " (Burst: " << processes[idx].burstTime << "). Reason: Shortest burst time." << endl;
+        cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id << " (Shortest burst)." << endl;
 
         processes[idx].completionTime = currentTime + processes[idx].burstTime;
         processes[idx].turnaroundTime = processes[idx].completionTime - processes[idx].arrivalTime;
         processes[idx].waitingTime = processes[idx].turnaroundTime - processes[idx].burstTime;
-        
-        // Calculate Response Time
         processes[idx].responseTime = processes[idx].startTime - processes[idx].arrivalTime;
+
+        gantt.push_back({processes[idx].id, currentTime, processes[idx].completionTime});
+        currentTime = processes[idx].completionTime;
+        isCompleted[idx] = true;
+        completed++;
 
         totalWT += processes[idx].waitingTime;
         totalTAT += processes[idx].turnaroundTime;
         totalRT += processes[idx].responseTime;
-
-        currentTime = processes[idx].completionTime;
-        isCompleted[idx] = true;
-        completed++;
     }
 
-    // Print the Table
     cout << "\n--- SJF SCHEDULING RESULTS ---" << endl;
     cout << left << setw(10) << "Process" << setw(10) << "Arrival" << setw(10) << "Burst" 
          << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" 

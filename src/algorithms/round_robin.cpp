@@ -1,120 +1,90 @@
-#include "../../include/algorithms.h"
 #include <iostream>
 #include <vector>
 #include <queue>
 #include <algorithm>
-#include <stdexcept>
-#include <cstddef>
 #include <iomanip>
+#include "../../include/algorithms.h"
 
 using namespace std;
 
-vector<GanttBlock> rrGanttBlocks;
+void roundRobin(vector<Process>& processes, int timeQuantum, vector<GanttBlock>& gantt) {
+    int n = processes.size();
+    if (timeQuantum <= 0) return;
 
-void roundRobin(vector<Process>& processes, int timeQuantum)
-{
-    rrGanttBlocks.clear();
-
-    if (timeQuantum <= 0) throw invalid_argument("Time quantum must be positive.");
-
-    vector<size_t> order;
-
-    for (size_t i = 0; i < processes.size(); i++)
-    {
-        if (processes[i].arrivalTime < 0 || processes[i].burstTime <= 0)
-            throw invalid_argument("Invalid process information.");
-
+    for (int i = 0; i < n; i++) {
         processes[i].remainingTime = processes[i].burstTime;
         processes[i].completionTime = 0;
         processes[i].firstStartTime = -1;
         processes[i].startTime = 0;
         processes[i].responseTime = 0;
-        order.push_back(i);
     }
 
-    stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+    queue<int> readyQueue;
+    int currentTime = 0;
+    int completed = 0;
+    int i = 0;
+
+    // Sort by arrival time initially
+    vector<int> order(n);
+    for(int j=0; j<n; j++) order[j] = j;
+    sort(order.begin(), order.end(), [&](int a, int b) {
         return processes[a].arrivalTime < processes[b].arrivalTime;
     });
 
-    queue<size_t> readyQueue;
-    int currentTime = 0;
-    size_t nextProcess = 0;
-    
-    cout << "\n--- [ROUND ROBIN DECISION EXPLAINER LOG] ---" << endl;
-
-    while (nextProcess < order.size() || !readyQueue.empty())
-    {
-        if (readyQueue.empty() && nextProcess < order.size())
-            currentTime = max(currentTime, processes[order[nextProcess]].arrivalTime);
-
-        while (nextProcess < order.size() && processes[order[nextProcess]].arrivalTime <= currentTime)
-        {
-            readyQueue.push(order[nextProcess]);
-            nextProcess++;
+    while (completed < n) {
+        while (i < n && processes[order[i]].arrivalTime <= currentTime) {
+            readyQueue.push(order[i]);
+            i++;
         }
 
-        size_t currentIndex = readyQueue.front();
+        if (readyQueue.empty()) {
+            gantt.push_back({0, currentTime, currentTime + 1});
+            currentTime++;
+            continue;
+        }
+
+        int idx = readyQueue.front();
         readyQueue.pop();
 
-        Process& currentProcess = processes[currentIndex];
-
-        if (currentProcess.firstStartTime == -1)
-        {
-            currentProcess.firstStartTime = currentTime;
-            currentProcess.startTime = currentTime;
-            // First time running => Response Time
-            currentProcess.responseTime = currentTime - currentProcess.arrivalTime;
+        if (processes[idx].firstStartTime == -1) {
+            processes[idx].firstStartTime = currentTime;
+            processes[idx].startTime = currentTime;
+            processes[idx].responseTime = currentTime - processes[idx].arrivalTime;
         }
 
-        int executionTime = min(timeQuantum, currentProcess.remainingTime);
+        int execTime = min(timeQuantum, processes[idx].remainingTime);
         
-        GanttBlock block;
-        block.pid = currentProcess.id;
-        block.start = currentTime;
-        block.end = currentTime + executionTime;
-        rrGanttBlocks.push_back(block);
+        gantt.push_back({processes[idx].id, currentTime, currentTime + execTime});
+        processes[idx].remainingTime -= execTime;
+        currentTime += execTime;
 
-        cout << "Time " << currentTime << ": CPU selected P" << currentProcess.id 
-             << " (Executing for " << executionTime << " units)." << endl;
-
-        currentProcess.remainingTime -= executionTime;
-        currentTime += executionTime;
-
-        while (nextProcess < order.size() && processes[order[nextProcess]].arrivalTime <= currentTime)
-        {
-            readyQueue.push(order[nextProcess]);
-            nextProcess++;
+        while (i < n && processes[order[i]].arrivalTime <= currentTime) {
+            readyQueue.push(order[i]);
+            i++;
         }
 
-        if (currentProcess.remainingTime > 0)
-        {
-            readyQueue.push(currentIndex);
-        }
-        else
-        {
-            currentProcess.completionTime = currentTime;
-            currentProcess.turnaroundTime = currentProcess.completionTime - currentProcess.arrivalTime;
-            currentProcess.waitingTime = currentProcess.turnaroundTime - currentProcess.burstTime;
+        if (processes[idx].remainingTime > 0) {
+            readyQueue.push(idx);
+        } else {
+            processes[idx].completionTime = currentTime;
+            processes[idx].turnaroundTime = processes[idx].completionTime - processes[idx].arrivalTime;
+            processes[idx].waitingTime = processes[idx].turnaroundTime - processes[idx].burstTime;
+            completed++;
         }
     }
 
-    // Print Results
     double totalWT = 0, totalTAT = 0, totalRT = 0;
     cout << "\n--- ROUND ROBIN SCHEDULING RESULTS ---" << endl;
     cout << left << setw(10) << "Process" << setw(10) << "Arrival" << setw(10) << "Burst" 
-         << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" 
-         << setw(10) << "Response" << endl;
+         << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" << setw(10) << "Response" << endl;
 
     for (const auto& p : processes) {
         cout << left << "P" << setw(9) << p.id << setw(10) << p.arrivalTime << setw(10) << p.burstTime 
              << setw(15) << p.completionTime << setw(15) << p.turnaroundTime << setw(10) << p.waitingTime 
              << setw(10) << p.responseTime << endl;
-        totalWT += p.waitingTime;
-        totalTAT += p.turnaroundTime;
-        totalRT += p.responseTime;
+        totalWT += p.waitingTime; totalTAT += p.turnaroundTime; totalRT += p.responseTime;
     }
-
-    cout << "\nAverage Waiting Time: " << (totalWT / processes.size()) << endl;
-    cout << "Average Turnaround Time: " << (totalTAT / processes.size()) << endl;
-    cout << "Average Response Time: " << (totalRT / processes.size()) << endl;
+    cout << "\nAverage Waiting Time: " << (totalWT / n) << endl;
+    cout << "Average Turnaround Time: " << (totalTAT / n) << endl;
+    cout << "Average Response Time: " << (totalRT / n) << endl;
 }

@@ -4,7 +4,7 @@
 
 using namespace std;
 
-void calculateFCFS(vector<Process>& processes) {
+void calculateFCFS(vector<Process>& processes, vector<GanttBlock>& gantt) {
     int currentTime = 0;
     double totalWT = 0, totalTAT = 0, totalRT = 0;
 
@@ -13,21 +13,21 @@ void calculateFCFS(vector<Process>& processes) {
     for (size_t i = 0; i < processes.size(); i++) {
         if (currentTime < processes[i].arrivalTime) {
             cout << "CPU Idle from time " << currentTime << " to " << processes[i].arrivalTime << endl;
+            gantt.push_back({0, currentTime, processes[i].arrivalTime}); // 0 means Idle
             currentTime = processes[i].arrivalTime;
         }
 
         processes[i].startTime = currentTime;
+        processes[i].firstStartTime = currentTime;
 
-        cout << "Time " << currentTime << ": CPU selected P" << processes[i].id 
-             << " (Burst: " << processes[i].burstTime << "). Reason: First in queue." << endl;
+        cout << "Time " << currentTime << ": CPU selected P" << processes[i].id << " (First in queue)." << endl;
 
         processes[i].completionTime = currentTime + processes[i].burstTime;
         processes[i].turnaroundTime = processes[i].completionTime - processes[i].arrivalTime;
         processes[i].waitingTime = processes[i].turnaroundTime - processes[i].burstTime;
-        
-        // Calculate Response Time
         processes[i].responseTime = processes[i].startTime - processes[i].arrivalTime;
 
+        gantt.push_back({processes[i].id, currentTime, processes[i].completionTime});
         currentTime = processes[i].completionTime;
 
         totalWT += processes[i].waitingTime;
@@ -35,7 +35,6 @@ void calculateFCFS(vector<Process>& processes) {
         totalRT += processes[i].responseTime;
     }
 
-    // Print the Table
     cout << "\n--- FCFS SCHEDULING RESULTS ---" << endl;
     cout << left << setw(10) << "Process" << setw(10) << "Arrival" << setw(10) << "Burst" 
          << setw(15) << "Completion" << setw(15) << "Turnaround" << setw(10) << "Waiting" 

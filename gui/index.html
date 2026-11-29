@@ -7,13 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-base: #0a0f1d;
-            --bg-panel: rgba(21, 29, 50, 0.7);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --cyan: #00D9FF;
-            --violet: #8B5CF6;
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
+            --bg-base: #0a0f1d; --bg-panel: rgba(21, 29, 50, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1); --cyan: #00D9FF;
+            --violet: #8B5CF6; --text-main: #F8FAFC; --text-muted: #94A3B8;
+            --green: #00FF88; --orange: #FFB800;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
         body {
@@ -21,48 +18,84 @@
             background-image: radial-gradient(circle at 15% 50%, rgba(0, 217, 255, 0.08), transparent 25%),
                               radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
             color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 30px;
+            overflow-x: hidden;
         }
+        
+        /* Hero Landing Page Animations */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .header { text-align: center; margin-bottom: 30px; }
         .header h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -1px; }
         .header h1 span { color: var(--cyan); }
         .header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 5px; }
-        .tabs { display: flex; gap: 10px; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--border-color); }
+        
+        .tabs { display: flex; gap: 10px; background: rgba(0,0,0,0.3); padding: 6px; border-radius: 12px; margin-bottom: 30px; border: 1px solid var(--border-color); flex-wrap: wrap; justify-content: center; }
         .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 10px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
         .tab-btn:hover { color: var(--text-main); }
         .tab-btn.active { background: var(--bg-panel); color: var(--cyan); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .page-container { width: 100%; max-width: 1200px; display: none; animation: fadeIn 0.4s ease; }
+        
+        .page-container { width: 100%; max-width: 1200px; display: none; animation: fadeInUp 0.4s ease forwards; }
         .page-container.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
         .glass-panel { background: var(--bg-panel); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
         .grid-inputs { display: grid; grid-template-columns: 350px 1fr; gap: 25px; }
         .flex-col { display: flex; flex-direction: column; gap: 15px; }
+        
         label { display: block; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; }
         input, select { width: 100%; padding: 14px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: white; font-size: 1rem; outline: none; transition: 0.3s; }
         input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,217,255,0.1); }
+        
         .btn { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-primary { background: var(--cyan); color: #000; margin-top: 10px; }
         .btn-primary:hover { background: #00b8d4; transform: translateY(-2px); }
         .btn-violet { background: var(--violet); color: white; margin-top: 20px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); }
         .btn-violet:hover { background: #7c3aed; transform: translateY(-2px); }
+        .btn-orange { background: var(--orange); color: #000; margin-top: 20px; box-shadow: 0 4px 15px rgba(255, 184, 0, 0.3); }
+        .btn-orange:hover { background: #e6a600; transform: translateY(-2px); }
+        
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th { text-align: left; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; padding: 12px; border-bottom: 1px solid var(--border-color); }
         td { padding: 15px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem; }
         
-        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 25px; }
-        .metric-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; text-align: center; }
-        .metric-title { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; font-weight: 600;}
-        .metric-value { font-size: 2.5rem; font-weight: 700; color: var(--cyan); }
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .metric-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; text-align: center; }
+        .metric-title { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 10px; font-weight: 600;}
+        .metric-value { font-size: 1.8rem; font-weight: 700; color: var(--cyan); }
         .metric-value.purple { color: var(--violet); }
-        .metric-value.green { color: #00FF88; }
+        .metric-value.green { color: var(--green); }
+        .metric-value.orange { color: var(--orange); }
         
         .gantt-wrapper { display: flex; align-items: center; padding: 40px 10px 60px 10px; overflow-x: auto; min-height: 150px; border-bottom: 2px solid var(--border-color); }
-        .gantt-block { height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #000; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-right: 2px; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; transform: scale(0); }
-        @keyframes popIn { to { transform: scale(1); } }
+        .gantt-block { height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #000; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-right: 2px; }
+        .gantt-block.idle { background: #333 !important; color: #888; font-size: 0.8rem;}
         .gantt-time-marker { position: absolute; bottom: -30px; left: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
         pre { color: #10b981; font-family: 'Courier New', monospace; font-size: 14px; background: #000000; padding: 20px; border-radius: 12px; border: 1px solid #333; max-height: 400px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
     </style>
 </head>
 <body>
+
+    <!-- HERO LANDING PAGE -->
+    <div id="landing-page" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease;">
+        <div style="text-align: center; animation: fadeInUp 1s ease;">
+            <h1 style="font-size: 5rem; font-weight: 700; letter-spacing: -2px; margin-bottom: 10px;">
+                Chrono<span style="color: var(--cyan); text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);">Scheduler</span>
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1.5rem; margin-bottom: 40px; letter-spacing: 2px;">
+                VISUALIZE. COMPARE. OPTIMIZE.
+            </p>
+            <button onclick="enterApp()" class="btn btn-violet" style="width: 250px; font-size: 1.2rem; padding: 18px; border-radius: 50px; animation: pulse 2s infinite; margin: 0 auto;">
+                Dashboard
+            </button>
+        </div>
+    </div>
 
     <div class="header">
         <h1>Chrono<span>Scheduler</span></h1>
@@ -73,21 +106,27 @@
         <button class="tab-btn active" onclick="openTab('tab-input', this)">1. Setup</button>
         <button class="tab-btn" onclick="openTab('tab-gantt', this)">2. Gantt Chart</button>
         <button class="tab-btn" onclick="openTab('tab-metrics', this)">3. Analytics & Logs</button>
-<button class="tab-btn" onclick="openTab('tab-whatif', this); renderExperimentTable()">4. What-if Lab</button>
+        <button class="tab-btn" onclick="openTab('tab-compare', this)">4. Compare & Recommend</button>
     </div>
 
+    <!-- TAB 1: SETUP -->
     <div id="tab-input" class="page-container active">
         <div class="grid-inputs">
             <div class="glass-panel flex-col">
                 <h2 style="color: var(--cyan); margin-bottom: 15px;">Add Process</h2>
+                
                 <div>
                     <label>Algorithm</label>
                     <select id="algorithm">
                         <option value="fcfs">FCFS</option>
                         <option value="sjf">SJF</option>
                         <option value="round_robin">Round Robin</option>
+                        <option value="srtf">SRTF (Preemptive)</option>
+                        <option value="priority_preemptive">Priority (Preemptive)</option>
+                        <option value="priority_non_preemptive">Priority (Non-Preemptive)</option>
                     </select>
                 </div>
+                
                 <div>
                     <label>Arrival Time</label>
                     <input type="number" id="arrivalTime" placeholder="e.g. 0" min="0">
@@ -96,26 +135,43 @@
                     <label>Burst Time</label>
                     <input type="number" id="burstTime" placeholder="e.g. 5" min="1">
                 </div>
+                <div id="priority-group" style="display: none;">
+                    <label>Priority (Higher = Better)</label>
+                    <input type="number" id="priorityValue" placeholder="e.g. 1" min="1" value="1">
+                </div>
                 <div id="quantum-group" style="display: none;">
                     <label>Time Quantum</label>
                     <input type="number" id="timeQuantum" placeholder="e.g. 2" min="1" value="2">
                 </div>
                 <button class="btn btn-primary" onclick="addProcess()">+ Add to Queue</button>
+                
+                <hr style="border-color: var(--border-color); margin: 10px 0;">
+                
+                <label>Or Drag & Drop CSV File</label>
+                <div id="drop-zone" style="border: 2px dashed var(--cyan); border-radius: 10px; padding: 20px; text-align: center; color: var(--cyan); cursor: pointer; transition: 0.3s; background: rgba(0, 217, 255, 0.05);" 
+                     onmouseover="this.style.background='rgba(0, 217, 255, 0.15)'" 
+                     onmouseout="this.style.background='rgba(0, 217, 255, 0.05)'">
+                    Drop your .csv file here<br><span style="font-size: 0.8rem; color: var(--text-muted);">or click to browse</span>
+                    <input type="file" id="csvFile" accept=".csv" style="display: none;">
+                </div>
+
                 <button class="btn btn-violet" onclick="runSimulation()">▶ Run Simulation</button>
+                <button class="btn btn-orange" onclick="runComparison()">⚖ Compare All Algorithms</button>
             </div>
 
             <div class="glass-panel">
                 <h2 style="color: var(--violet); margin-bottom: 15px;">Process Queue</h2>
                 <table id="processTable">
-                    <thead><tr><th>Process ID</th><th>Arrival Time</th><th>Burst Time</th></tr></thead>
+                    <thead><tr><th>Process ID</th><th>Arrival</th><th>Burst</th><th id="priority-header" style="display:none;">Priority</th></tr></thead>
                     <tbody>
-                        <tr><td colspan="3" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>
+                        <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
+    <!-- TAB 2: GANTT CHART -->
     <div id="tab-gantt" class="page-container">
         <div class="glass-panel">
             <h2 style="color: var(--cyan); margin-bottom: 10px;">Execution Timeline</h2>
@@ -125,93 +181,75 @@
         </div>
     </div>
 
+    <!-- TAB 3: ANALYTICS -->
     <div id="tab-metrics" class="page-container">
         <div class="glass-panel">
             <h2 style="color: var(--violet); margin-bottom: 20px;">Performance Analytics</h2>
             
             <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-title">Avg Waiting Time</div>
-                    <div class="metric-value" id="avgWT">0.00</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-title">Avg Turnaround Time</div>
-                    <div class="metric-value purple" id="avgTAT">0.00</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-title">Avg Response Time</div>
-                    <div class="metric-value green" id="avgRT">0.00</div>
-                </div>
+                <div class="metric-card"><div class="metric-title">Avg Waiting</div><div class="metric-value" id="avgWT">0.00</div></div>
+                <div class="metric-card"><div class="metric-title">Avg Turnaround</div><div class="metric-value purple" id="avgTAT">0.00</div></div>
+                <div class="metric-card"><div class="metric-title">Avg Response</div><div class="metric-value green" id="avgRT">0.00</div></div>
+                <div class="metric-card"><div class="metric-title">CPU Utilization</div><div class="metric-value orange" id="cpuUtil">0.00%</div></div>
             </div>
 
             <h2 style="color: var(--cyan); margin-bottom: 15px; margin-top: 30px;">Decision Explainer Log</h2>
             <pre id="outputLog">Awaiting simulation...</pre>
+
+            <div id="fairness-panel" style="display: none; margin-top: 25px;">
+                <h2 style="color: var(--green); margin-bottom: 15px;">Fairness & Aging Analysis</h2>
+                <pre id="fairnessLog" style="color: var(--green); border-color: var(--green);"></pre>
+            </div>
+
+            <button class="btn btn-primary" onclick="exportReport()" style="margin-top: 20px;">Export Report to CSV</button>
         </div>
     </div>
 
-<div id="tab-whatif" class="page-container">
-    <div class="glass-panel">
-        <h2 style="color: var(--cyan); margin-bottom: 10px;">What-if Experiment Lab</h2>
-        <p style="color: var(--text-muted); margin-bottom: 20px;">
-            Change Arrival Time or Burst Time and compare results.
-        </p>
+    <!-- TAB 4: COMPARE -->
+    <div id="tab-compare" class="page-container">
+        <div class="glass-panel">
+            <h2 style="color: var(--orange); margin-bottom: 20px;">Algorithm Comparison & Recommendation</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; border: 1px solid var(--border-color);">
+                <div>
+                    <label>Round Robin Quantum</label>
+                    <input type="number" id="compareQuantum" value="2" min="1" style="width: 100%;">
+                </div>
+                <div>
+                    <label>Default Priority (for missing values)</label>
+                    <input type="number" id="comparePriority" value="1" min="1" style="width: 100%;">
+                </div>
+            </div>
 
-        <h3 style="color: var(--violet);">Modify Process Data</h3>
-
-        <table id="experimentTable">
-            <thead>
-                <tr>
-                    <th>Process</th>
-                    <th>Original AT</th>
-                    <th>New AT</th>
-                    <th>Original BT</th>
-                    <th>New BT</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-
-        <div style="margin-top: 20px;">
-            <label>Experiment Time Quantum</label>
-            <input type="number" id="experimentQuantum" min="1" value="2">
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Runs all 6 algorithms on the current queue to find the best performer.</p>
+            
+            <pre id="compareLog" style="color: var(--orange); border-color: var(--orange);">Click "Compare All Algorithms" on the Setup tab to begin.</pre>
         </div>
-
-        <button class="btn btn-violet" onclick="runWhatIfExperiment()">
-            Compare Original vs Modified
-        </button>
-
-        <h3 style="color: var(--cyan); margin-top: 30px;">Comparison Results</h3>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Metric</th>
-                    <th>Original</th>
-                    <th>Modified</th>
-                </tr>
-            </thead>
-            <tbody id="comparisonResults">
-                <tr>
-                    <td colspan="3">Run an experiment to see results.</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <pre id="experimentStatus" style="margin-top: 20px;">Waiting for experiment...</pre>
     </div>
-</div>
-
 
     <script>
         let processes = [];
         let processCount = 1;
 
+        function enterApp() {
+            const landing = document.getElementById('landing-page');
+            landing.style.opacity = '0';
+            setTimeout(() => { landing.style.display = 'none'; }, 500); 
+        }
+
         document.getElementById('algorithm').addEventListener('change', function() {
             const quantumGroup = document.getElementById('quantum-group');
-            if (this.value === 'round_robin') {
-                quantumGroup.style.display = 'block';
+            const priorityGroup = document.getElementById('priority-group');
+            const priorityHeader = document.getElementById('priority-header');
+            
+            quantumGroup.style.display = (this.value === 'round_robin') ? 'block' : 'none';
+            
+            if (this.value.includes('priority')) {
+                priorityGroup.style.display = 'block';
+                priorityHeader.style.display = 'table-cell';
             } else {
-                quantumGroup.style.display = 'none';
+                priorityGroup.style.display = 'none';
+                priorityHeader.style.display = 'none';
             }
         });
 
@@ -225,18 +263,98 @@
         function addProcess() {
             const arrival = document.getElementById('arrivalTime').value;
             const burst = document.getElementById('burstTime').value;
-            if (arrival === '' || burst === '') return alert("Please enter both Arrival and Burst times!");
+            const priority = document.getElementById('priorityValue').value || 1;
+            
+            if (arrival === '' || burst === '') return alert("Please enter Arrival and Burst times!");
+            if (parseInt(arrival) < 0 || parseInt(burst) <= 0) return alert("Arrival must be >= 0, Burst must be > 0.");
 
-            processes.push({ id: 'P' + processCount, arrival: parseInt(arrival), burst: parseInt(burst) });
-            
-            const tbody = document.querySelector('#processTable tbody');
-            if (processCount === 1) tbody.innerHTML = ""; 
-            
-            tbody.innerHTML += `<tr><td>P${processCount}</td><td>${arrival}</td><td>${burst}</td></tr>`;
+            processes.push({ id: 'P' + processCount, arrival: parseInt(arrival), burst: parseInt(burst), priority: parseInt(priority) });
+            updateTable();
             
             document.getElementById('arrivalTime').value = '';
             document.getElementById('burstTime').value = '';
             processCount++;
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector('#processTable tbody');
+            tbody.innerHTML = "";
+            if (processes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>`;
+                return;
+            }
+            const isPriority = document.getElementById('algorithm').value.includes('priority');
+            processes.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.arrival}</td>
+                        <td>${p.burst}</td>
+                        <td style="display: ${isPriority ? 'table-cell' : 'none'};">${p.priority}</td>
+                    </tr>`;
+            });
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('csvFile');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--violet)';
+            dropZone.style.background = 'rgba(139, 92, 246, 0.15)';
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--cyan)';
+            dropZone.style.background = 'rgba(0, 217, 255, 0.05)';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--cyan)';
+            dropZone.style.background = 'rgba(0, 217, 255, 0.05)';
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                processCSV(fileInput.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) processCSV(fileInput.files[0]);
+        });
+
+        function processCSV(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.split('\n').filter(line => line.trim() !== '');
+                
+                let loadedCount = 0;
+                lines.forEach(line => {
+                    const parts = line.split(',');
+                    if (parts.length >= 2) {
+                        const arrival = parseInt(parts[0]);
+                        const burst = parseInt(parts[1]);
+                        const priority = parts[2] ? parseInt(parts[2]) : 1;
+                        if (!isNaN(arrival) && !isNaN(burst)) {
+                            processes.push({ id: 'P' + processCount, arrival, burst, priority });
+                            processCount++;
+                            loadedCount++;
+                        }
+                    }
+                });
+                updateTable();
+                alert(`Successfully loaded ${loadedCount} processes from file!`);
+            };
+            reader.readAsText(file);
+        }
+
+        function getDataString() {
+            const defaultPriority = document.getElementById('comparePriority').value || 1;
+            return processes.map(p => `${p.arrival},${p.burst},${p.priority || defaultPriority}`).join(';');
         }
 
         async function runSimulation() {
@@ -244,7 +362,7 @@
             
             const algo = document.getElementById('algorithm').value;
             const quantum = document.getElementById('timeQuantum').value || 2;
-            const dataString = algo + "|" + quantum + "|" + processes.map(p => `${p.arrival},${p.burst}`).join(';');
+            const dataString = algo + "|" + quantum + "|" + getDataString();
             
             document.querySelectorAll('.tab-btn')[1].click();
             document.getElementById('ganttChart').innerHTML = "<span style='color: var(--cyan);'>Calculating...</span>";
@@ -262,27 +380,30 @@
                 const outputText = parts[0];
                 const ganttDataString = parts[1];
 
-                document.getElementById('outputLog').innerText = outputText;
+                const fairnessPanel = document.getElementById('fairness-panel');
+                const fairnessLog = document.getElementById('fairnessLog');
+                if (outputText.includes("--- [FAIRNESS & AGING ANALYSIS] ---")) {
+                    const splitIdx = outputText.indexOf("--- [FAIRNESS & AGING ANALYSIS] ---");
+                    fairnessLog.innerText = outputText.substring(splitIdx, outputText.indexOf("--- SYSTEM METRICS ---"));
+                    fairnessPanel.style.display = 'block';
+                    document.getElementById('outputLog').innerText = outputText.substring(0, splitIdx);
+                } else {
+                    fairnessPanel.style.display = 'none';
+                    document.getElementById('outputLog').innerText = outputText.split("--- SYSTEM METRICS ---")[0];
+                }
 
-                // Parse the averages directly from the C++ terminal output
-                const avgWTmatch = outputText.match(/Average Waiting Time:\s*([\d.]+)/);
-                const avgTATmatch = outputText.match(/Average Turnaround Time:\s*([\d.]+)/);
-                const avgRTmatch = outputText.match(/Average Response Time:\s*([\d.]+)/);
-                
-                if (avgWTmatch) document.getElementById('avgWT').innerText = parseFloat(avgWTmatch[1]).toFixed(2);
-                if (avgTATmatch) document.getElementById('avgTAT').innerText = parseFloat(avgTATmatch[1]).toFixed(2);
-                if (avgRTmatch) document.getElementById('avgRT').innerText = parseFloat(avgRTmatch[1]).toFixed(2);
+                const getNum = (regex) => {
+                    const match = outputText.match(regex);
+                    return match ? parseFloat(match[1]).toFixed(2) : "0.00";
+                };
+                document.getElementById('avgWT').innerText = getNum(/Average Waiting Time:\s*([\d.]+)/);
+                document.getElementById('avgTAT').innerText = getNum(/Average Turnaround Time:\s*([\d.]+)/);
+                document.getElementById('avgRT').innerText = getNum(/Average Response Time:\s*([\d.]+)/);
+                document.getElementById('cpuUtil').innerText = getNum(/CPU Utilization:\s*([\d.]+)%/) + "%";
 
                 const ganttChart = document.getElementById('ganttChart');
                 ganttChart.innerHTML = ""; 
-                
                 const blocks = ganttDataString.split('|').filter(b => b.trim() !== "");
-                
-                if (blocks.length === 0) {
-                     ganttChart.innerHTML = "<span style='color: red;'>Error: Gantt data is empty.</span>";
-                     return;
-                }
-
                 const colors = ['#00D9FF', '#8B5CF6', '#FF4D4D', '#00FF88', '#FFB800'];
 
                 blocks.forEach((block, index) => {
@@ -291,12 +412,27 @@
                     
                     const div = document.createElement('div');
                     div.className = 'gantt-block';
-                    div.style.backgroundColor = colors[index % colors.length];
-                    div.style.width = width + 'px';
-                    div.style.animationDelay = (index * 0.15) + 's';
                     
-                    div.innerHTML = `${pid} <span class="gantt-time-marker">${start}</span>`;
+                    if (pid === 'P0') {
+                        div.classList.add('idle');
+                        div.innerText = "Idle";
+                    } else {
+                        div.style.backgroundColor = colors[parseInt(pid.substring(1)) % colors.length];
+                        div.innerText = pid;
+                    }
+                    
+                    div.style.width = width + 'px';
+                    div.style.opacity = '0';
+                    div.style.transform = 'scale(0.8)';
+                    div.style.transition = 'all 0.3s ease';
+                    
+                    div.innerHTML += `<span class="gantt-time-marker">${start}</span>`;
                     ganttChart.appendChild(div);
+
+                    setTimeout(() => {
+                        div.style.opacity = '1';
+                        div.style.transform = 'scale(1)';
+                    }, index * 400);
                 });
 
                 if(blocks.length > 0) {
@@ -304,7 +440,7 @@
                      const finalTimeDiv = document.createElement('div');
                      finalTimeDiv.style.position = 'relative';
                      finalTimeDiv.style.width = '1px';
-                     finalTimeDiv.innerHTML = `<span class="gantt-time-marker" style="left: 5px;">${lastBlock[2]}</span>`;
+                     finalTimeDiv.innerHTML = `<span class="gantt-time-marker" style="left: 5px; opacity: 0; transition: opacity 0.3s; animation: fadeInUp 0.5s ${blocks.length * 0.4}s forwards;">${lastBlock[2]}</span>`;
                      ganttChart.appendChild(finalTimeDiv);
                 }
 
@@ -313,154 +449,56 @@
             }
         }
 
-function renderExperimentTable() {
-    const tbody = document.querySelector('#experimentTable tbody');
-    tbody.innerHTML = '';
+        async function runComparison() {
+            if (processes.length === 0) return alert("Add processes first!");
+            
+            const quantum = document.getElementById('compareQuantum').value || 2;
+            const defaultPriority = document.getElementById('comparePriority').value || 1;
+            
+            const dataString = processes.map(p => {
+                const pPriority = (p.priority && p.priority > 0) ? p.priority : defaultPriority;
+                return `${p.arrival},${p.burst},${pPriority}`;
+            }).join(';');
 
-    if (processes.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5">Add processes in Setup first.</td></tr>';
-        return;
-    }
+            document.querySelectorAll('.tab-btn')[3].click();
+            document.getElementById('compareLog').innerText = `Analyzing all 6 algorithms...\nQuantum = ${quantum}\nDefault Priority = ${defaultPriority}\nPlease wait...`;
 
-    processes.forEach((p, index) => {
-        tbody.innerHTML += `
-            <tr>
-                <td>${p.id}</td>
-                <td>${p.arrival}</td>
-                <td>
-                    <input type="number" min="0"
-                    id="newArrival${index}" value="${p.arrival}">
-                </td>
-                <td>${p.burst}</td>
-                <td>
-                    <input type="number" min="1"
-                    id="newBurst${index}" value="${p.burst}">
-                </td>
-            </tr>
-        `;
-    });
+            try {
+                const response = await fetch('http://localhost:8080/compare', { 
+                    method: 'POST', 
+                    body: quantum + "|" + dataString 
+                });
+                const result = await response.text();
+                document.getElementById('compareLog').innerText = result;
+            } catch (error) {
+                document.getElementById('compareLog').innerText = "Error: Is the C++ Server running?";
+            }
+        }
 
-    document.getElementById('experimentQuantum').value =
-        document.getElementById('timeQuantum').value || 2;
-}
-
-async function getExperimentResult(data) {
-    const response = await fetch('http://localhost:8080/run', {
-        method: 'POST',
-        body: data
-    });
-
-    if (!response.ok) {
-        throw new Error('Server request failed.');
-    }
-
-    const rawData = await response.text();
-
-    if (!rawData.includes('@@@')) {
-        throw new Error('Invalid server response.');
-    }
-
-    const output = rawData.split('@@@')[0];
-
-    const wt = output.match(/Average Waiting Time:\s*([\d.]+)/);
-    const tat = output.match(/Average Turnaround Time:\s*([\d.]+)/);
-    const rt = output.match(/Average Response Time:\s*([\d.]+)/);
-
-    if (!wt || !tat || !rt) {
-        throw new Error('Could not read simulation metrics.');
-    }
-
-    return {
-        wt: parseFloat(wt[1]),
-        tat: parseFloat(tat[1]),
-        rt: parseFloat(rt[1])
-    };
-}
-
-
-async function runWhatIfExperiment() {
-    if (processes.length === 0) {
-        alert('Add processes in Setup first!');
-        return;
-    }
-
-    const status = document.getElementById('experimentStatus');
-    const resultTable = document.getElementById('comparisonResults');
-
-    const algo = document.getElementById('algorithm').value;
-    const originalQuantum = document.getElementById('timeQuantum').value;
-    const modifiedQuantum = document.getElementById('experimentQuantum').value;
-
-    if (algo === 'round_robin' &&
-        (!originalQuantum || Number(originalQuantum) <= 0 ||
-         !modifiedQuantum || Number(modifiedQuantum) <= 0)) {
-        alert('Enter valid time quantum values!');
-        return;
-    }
-
-    const original = processes.map(p => ({
-        id: p.id,
-        arrival: p.arrival,
-        burst: p.burst
-    }));
-
-    const modified = original.map((p, index) => ({
-        id: p.id,
-        arrival: Number(document.getElementById('newArrival' + index).value),
-        burst: Number(document.getElementById('newBurst' + index).value)
-    }));
-
-    if (modified.some(p =>
-        !Number.isInteger(p.arrival) ||
-        !Number.isInteger(p.burst) ||
-        p.arrival < 0 ||
-        p.burst <= 0
-    )) {
-        alert('Arrival Time must be 0 or greater and Burst Time must be positive.');
-        return;
-    }
-
-    const makeRequest = (data, q) =>
-        algo + '|' + q + '|' +
-        data.map(p => `${p.arrival},${p.burst}`).join(';');
-
-    status.innerText = 'Running original and modified simulations...';
-
-    try {
-        const originalResult = await getExperimentResult(
-            makeRequest(original, originalQuantum)
-        );
-
-        const modifiedResult = await getExperimentResult(
-            makeRequest(modified, modifiedQuantum)
-        );
-
-        resultTable.innerHTML = `
-            <tr>
-                <td>Average Waiting Time</td>
-                <td>${originalResult.wt.toFixed(2)}</td>
-                <td>${modifiedResult.wt.toFixed(2)}</td>
-            </tr>
-            <tr>
-                <td>Average Turnaround Time</td>
-                <td>${originalResult.tat.toFixed(2)}</td>
-                <td>${modifiedResult.tat.toFixed(2)}</td>
-            </tr>
-            <tr>
-                <td>Average Response Time</td>
-                <td>${originalResult.rt.toFixed(2)}</td>
-                <td>${modifiedResult.rt.toFixed(2)}</td>
-            </tr>
-        `;
-
-        status.innerText = 'Experiment completed successfully!';
-
-    } catch (error) {
-        status.innerText = 'Error: ' + error.message +
-            '\nMake sure the C++ server is running.';
-    }
-}
-
-</script>
+        function exportReport() {
+            const logText = document.getElementById('outputLog').innerText;
+            if (logText === "Awaiting simulation..." || logText === "") return alert("Run a simulation first!");
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ChronoScheduler Report\n\n";
+            
+            csvContent += "Metric,Value\n";
+            csvContent += `"Average Waiting Time",${document.getElementById('avgWT').innerText}\n`;
+            csvContent += `"Average Turnaround Time",${document.getElementById('avgTAT').innerText}\n`;
+            csvContent += `"Average Response Time",${document.getElementById('avgRT').innerText}\n`;
+            csvContent += `"CPU Utilization",${document.getElementById('cpuUtil').innerText}\n\n`;
+            
+            csvContent += "Decision Log\n";
+            csvContent += logText.replace(/,/g, ";");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "ChronoScheduler_Report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
 </body>
 </html>

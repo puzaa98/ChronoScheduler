@@ -5,6 +5,7 @@ struct Process {
     int id;
     int arrivalTime;
     int burstTime;
+    int priority;        
     int remainingTime;
     int startTime;
     int firstStartTime;
@@ -12,6 +13,12 @@ struct Process {
     int turnaroundTime;
     int waitingTime;
     int responseTime;
+};
+
+struct GanttBlock {
+    int pid;
+    int start;
+    int end;
 };
 
 #endif

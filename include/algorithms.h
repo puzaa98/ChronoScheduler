@@ -4,16 +4,11 @@
 #include <vector>
 #include "process.h"
 
-void calculateFCFS(std::vector<Process>& processes);
-void calculateSJF(std::vector<Process>& processes);
-void roundRobin(std::vector<Process>& processes, int timeQuantum);
-
-struct GanttBlock {
-    int pid;
-    int start;
-    int end;
-};
-
-extern std::vector<GanttBlock> rrGanttBlocks;
+void calculateFCFS(std::vector<Process>& processes, std::vector<GanttBlock>& gantt);
+void calculateSJF(std::vector<Process>& processes, std::vector<GanttBlock>& gantt);
+void calculateSRTF(std::vector<Process>& processes, std::vector<GanttBlock>& gantt);
+void roundRobin(std::vector<Process>& processes, int timeQuantum, std::vector<GanttBlock>& gantt);
+void runPreemptivePriority(std::vector<Process>& processes, std::vector<GanttBlock>& gantt);
+void runNonPreemptivePriority(std::vector<Process>& processes, std::vector<GanttBlock>& gantt);
 
 #endif
