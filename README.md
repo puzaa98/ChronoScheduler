@@ -54,22 +54,37 @@ This is a learning tool first. It is not meant to replace a real OS scheduler.
 
 ```text
 ChronoScheduler/
+│
 ├── README.md
 ├── .gitignore
+│
 ├── gui/
-│   └── index.html          # Web-based User Interface
+│   └── index.html
+│
 ├── src/
-│   ├── main.cpp            # C++ Server & Main Controller
+│   ├── main.cpp
+│   │
 │   ├── algorithms/
-│   │   ├── fcfs.cpp        # FCFS Logic & Gantt Chart
-│   │   └── sjf.cpp         # SJF Logic & Gantt Chart
+│   │   ├── fcfs.cpp
+│   │   ├── sjf.cpp
+│   │   ├── srtf.cpp
+│   │   ├── round_robin.cpp
+│   │   ├── preemptive_priority.cpp
+│   │   └── non_preemptive_priority.cpp
+│   │
 │   ├── metrics/
+│   │   └── metrics.cpp
+│   │
 │   └── simulation/
+│
 ├── include/
-│   ├── algorithms.h        # Function declarations
-│   ├── process.h           # Process struct
-│   └── httplib.h           # Web server library
+│   ├── algorithms.h
+│   ├── process.h
+│   ├── metrics.h
+│   └── httplib.h
+│
 ├── tests/
+│
 └── docs/
 ```
 
