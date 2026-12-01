@@ -10,7 +10,7 @@
             --bg-base: #0a0f1d; --bg-panel: rgba(21, 29, 50, 0.7);
             --border-color: rgba(255, 255, 255, 0.1); --cyan: #00D9FF;
             --violet: #8B5CF6; --text-main: #F8FAFC; --text-muted: #94A3B8;
-            --green: #00FF88; --orange: #FFB800;
+            --green: #00FF88; --orange: #FFB800; --red: #FF4D4D;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
         body {
@@ -21,16 +21,11 @@
             overflow-x: hidden;
         }
         
-        /* Hero Landing Page Animations */
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); }
-            70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        #live-clock { position: fixed; top: 20px; right: 30px; font-family: 'Courier New', monospace; font-size: 1.2rem; color: var(--cyan); font-weight: bold; text-shadow: 0 0 10px rgba(0,217,255,0.5); z-index: 1000; }
+        .spinner { width: 50px; height: 50px; border: 5px solid rgba(0, 217, 255, 0.2); border-top: 5px solid var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
         .header { text-align: center; margin-bottom: 30px; }
         .header h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -1px; }
@@ -74,15 +69,18 @@
         .metric-value.orange { color: var(--orange); }
         
         .gantt-wrapper { display: flex; align-items: center; padding: 40px 10px 60px 10px; overflow-x: auto; min-height: 150px; border-bottom: 2px solid var(--border-color); }
-        .gantt-block { height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #000; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-right: 2px; }
-        .gantt-block.idle { background: #333 !important; color: #888; font-size: 0.8rem;}
+        .gantt-block { height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #000; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-right: 2px; transition: transform 0.2s, filter 0.2s; cursor: pointer;}
+        .gantt-block:hover { transform: translateY(-5px); filter: brightness(1.2); z-index: 10; }
+        .gantt-block.idle { background: #333 !important; color: #888; font-size: 0.8rem; cursor: default;}
+        .gantt-block.idle:hover { transform: none; filter: none; }
         .gantt-time-marker { position: absolute; bottom: -30px; left: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
         pre { color: #10b981; font-family: 'Courier New', monospace; font-size: 14px; background: #000000; padding: 20px; border-radius: 12px; border: 1px solid #333; max-height: 400px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6; }
     </style>
 </head>
 <body>
 
-    <!-- HERO LANDING PAGE -->
+    <div id="live-clock">00:00:00</div>
+
     <div id="landing-page" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease;">
         <div style="text-align: center; animation: fadeInUp 1s ease;">
             <h1 style="font-size: 5rem; font-weight: 700; letter-spacing: -2px; margin-bottom: 10px;">
@@ -109,7 +107,6 @@
         <button class="tab-btn" onclick="openTab('tab-compare', this)">4. Compare & Recommend</button>
     </div>
 
-    <!-- TAB 1: SETUP -->
     <div id="tab-input" class="page-container active">
         <div class="grid-inputs">
             <div class="glass-panel flex-col">
@@ -143,8 +140,10 @@
                     <label>Time Quantum</label>
                     <input type="number" id="timeQuantum" placeholder="e.g. 2" min="1" value="2">
                 </div>
-                <button class="btn btn-primary" onclick="addProcess()">+ Add to Queue</button>
                 
+                <button class="btn btn-primary" onclick="addProcess()">+ Add to Queue</button>
+                <button class="btn" onclick="clearAll()" style="background: transparent; border: 1px solid var(--red); color: var(--red); margin-top: 10px;">Clear All Data</button>
+
                 <hr style="border-color: var(--border-color); margin: 10px 0;">
                 
                 <label>Or Drag & Drop CSV File</label>
@@ -162,16 +161,15 @@
             <div class="glass-panel">
                 <h2 style="color: var(--violet); margin-bottom: 15px;">Process Queue</h2>
                 <table id="processTable">
-                    <thead><tr><th>Process ID</th><th>Arrival</th><th>Burst</th><th id="priority-header" style="display:none;">Priority</th></tr></thead>
+                    <thead><tr><th>Process ID</th><th>Arrival</th><th>Burst</th><th id="priority-header" style="display:none;">Priority</th><th>Action</th></tr></thead>
                     <tbody>
-                        <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>
+                        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- TAB 2: GANTT CHART -->
     <div id="tab-gantt" class="page-container">
         <div class="glass-panel">
             <h2 style="color: var(--cyan); margin-bottom: 10px;">Execution Timeline</h2>
@@ -181,7 +179,6 @@
         </div>
     </div>
 
-    <!-- TAB 3: ANALYTICS -->
     <div id="tab-metrics" class="page-container">
         <div class="glass-panel">
             <h2 style="color: var(--violet); margin-bottom: 20px;">Performance Analytics</h2>
@@ -205,7 +202,6 @@
         </div>
     </div>
 
-    <!-- TAB 4: COMPARE -->
     <div id="tab-compare" class="page-container">
         <div class="glass-panel">
             <h2 style="color: var(--orange); margin-bottom: 20px;">Algorithm Comparison & Recommendation</h2>
@@ -230,6 +226,12 @@
     <script>
         let processes = [];
         let processCount = 1;
+        let processDataStore = {};
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleTimeString();
+        }, 1000);
 
         function enterApp() {
             const landing = document.getElementById('landing-page');
@@ -266,9 +268,13 @@
             const priority = document.getElementById('priorityValue').value || 1;
             
             if (arrival === '' || burst === '') return alert("Please enter Arrival and Burst times!");
-            if (parseInt(arrival) < 0 || parseInt(burst) <= 0) return alert("Arrival must be >= 0, Burst must be > 0.");
+            if (parseInt(arrival) < 0) return alert("Arrival Time cannot be negative!");
+            if (parseInt(burst) <= 0) return alert("Burst Time must be greater than 0!");
+            if (document.getElementById('algorithm').value.includes('priority') && parseInt(priority) <= 0) return alert("Priority must be greater than 0!");
 
-            processes.push({ id: 'P' + processCount, arrival: parseInt(arrival), burst: parseInt(burst), priority: parseInt(priority) });
+            const pId = 'P' + processCount;
+            processes.push({ id: pId, arrival: parseInt(arrival), burst: parseInt(burst), priority: parseInt(priority) });
+            processDataStore[pId] = { arrival: arrival, burst: burst }; 
             updateTable();
             
             document.getElementById('arrivalTime').value = '';
@@ -276,11 +282,32 @@
             processCount++;
         }
 
+        function deleteProcess(idToDelete) {
+            processes = processes.filter(p => p.id !== idToDelete);
+            delete processDataStore[idToDelete];
+            updateTable();
+        }
+
+        function clearAll() {
+            processes = [];
+            processCount = 1;
+            processDataStore = {};
+            updateTable();
+            document.getElementById('ganttChart').innerHTML = "<span style='color: var(--text-muted);'>Run a simulation to view the timeline.</span>";
+            document.getElementById('outputLog').innerText = "Awaiting simulation...";
+            document.getElementById('compareLog').innerText = "Click 'Compare All Algorithms' on the Setup tab to begin.";
+            document.getElementById('avgWT').innerText = "0.00";
+            document.getElementById('avgTAT').innerText = "0.00";
+            document.getElementById('avgRT').innerText = "0.00";
+            document.getElementById('cpuUtil').innerText = "0.00%";
+            document.getElementById('fairness-panel').style.display = 'none';
+        }
+
         function updateTable() {
             const tbody = document.querySelector('#processTable tbody');
             tbody.innerHTML = "";
             if (processes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No processes added yet.</td></tr>`;
                 return;
             }
             const isPriority = document.getElementById('algorithm').value.includes('priority');
@@ -291,6 +318,7 @@
                         <td>${p.arrival}</td>
                         <td>${p.burst}</td>
                         <td style="display: ${isPriority ? 'table-cell' : 'none'};">${p.priority}</td>
+                        <td><button onclick="deleteProcess('${p.id}')" style="background: transparent; border: none; color: var(--red); cursor: pointer; font-size: 1.2rem;">🗑️</button></td>
                     </tr>`;
             });
         }
@@ -340,7 +368,9 @@
                         const burst = parseInt(parts[1]);
                         const priority = parts[2] ? parseInt(parts[2]) : 1;
                         if (!isNaN(arrival) && !isNaN(burst)) {
-                            processes.push({ id: 'P' + processCount, arrival, burst, priority });
+                            const pId = 'P' + processCount;
+                            processes.push({ id: pId, arrival, burst, priority });
+                            processDataStore[pId] = { arrival: arrival, burst: burst }; 
                             processCount++;
                             loadedCount++;
                         }
@@ -365,7 +395,7 @@
             const dataString = algo + "|" + quantum + "|" + getDataString();
             
             document.querySelectorAll('.tab-btn')[1].click();
-            document.getElementById('ganttChart').innerHTML = "<span style='color: var(--cyan);'>Calculating...</span>";
+            document.getElementById('ganttChart').innerHTML = `<div style="text-align: center; width: 100%;"><div class="spinner"></div><p style="color: var(--cyan); margin-top: 15px; font-weight: bold;">C++ Engine Calculating...</p></div>`;
 
             try {
                 const response = await fetch('http://localhost:8080/run', { method: 'POST', body: dataString });
@@ -416,9 +446,11 @@
                     if (pid === 'P0') {
                         div.classList.add('idle');
                         div.innerText = "Idle";
+                        div.title = "CPU Idle Time";
                     } else {
                         div.style.backgroundColor = colors[parseInt(pid.substring(1)) % colors.length];
                         div.innerText = pid;
+                        if(processDataStore[pid]) div.title = `${pid}\nArrival: ${processDataStore[pid].arrival}\nBurst: ${processDataStore[pid].burst}`;
                     }
                     
                     div.style.width = width + 'px';
