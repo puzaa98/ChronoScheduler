@@ -42,13 +42,18 @@ This is a learning tool first. It is not meant to replace a real OS scheduler.
 
 ## Folder Structure
 
+```text
 ChronoScheduler/
+│
 ├── README.md
 ├── .gitignore
+│
 ├── gui/
 │   └── index.html
+│
 ├── src/
 │   ├── main.cpp
+│   │
 │   ├── algorithms/
 │   │   ├── fcfs.cpp
 │   │   ├── sjf.cpp
@@ -56,16 +61,22 @@ ChronoScheduler/
 │   │   ├── round_robin.cpp
 │   │   ├── preemptive_priority.cpp
 │   │   └── non_preemptive_priority.cpp
+│   │
 │   ├── metrics/
 │   │   └── metrics.cpp
+│   │
 │   └── simulation/
+│
 ├── include/
 │   ├── algorithms.h
 │   ├── process.h
 │   ├── metrics.h
 │   └── httplib.h
+│
 ├── tests/
+│
 └── docs/
+```
 
 ---
 
