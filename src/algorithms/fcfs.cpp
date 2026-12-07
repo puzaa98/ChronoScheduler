@@ -1,10 +1,15 @@
 #include <iostream>
 #include <iomanip>
+#include <algorithm> 
 #include "../../include/algorithms.h"
 
 using namespace std;
 
 void calculateFCFS(vector<Process>& processes, vector<GanttBlock>& gantt) {
+    sort(processes.begin(), processes.end(), [](const Process& a, const Process& b) {
+        return a.arrivalTime < b.arrivalTime;
+    });
+
     int currentTime = 0;
     double totalWT = 0, totalTAT = 0, totalRT = 0;
 

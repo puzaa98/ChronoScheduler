@@ -27,6 +27,8 @@ void runNonPreemptivePriority(vector<Process>& processes, vector<GanttBlock>& ga
                 if (processes[i].priority > bestPriority) {
                     bestPriority = processes[i].priority;
                     idx = i;
+                } else if (processes[i].priority == bestPriority) {
+                    if (processes[i].arrivalTime < processes[idx].arrivalTime) idx = i;
                 }
             }
         }
