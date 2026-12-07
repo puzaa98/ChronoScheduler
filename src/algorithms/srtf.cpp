@@ -16,6 +16,7 @@ void calculateSRTF(vector<Process>& processes, vector<GanttBlock>& gantt) {
         processes[i].startTime = -1;
         processes[i].firstStartTime = -1;
         processes[i].completionTime = 0;
+        processes[i].responseTime = 0;
     }
 
     cout << "\n--- [SRTF DECISION EXPLAINER LOG] ---" << endl;
@@ -30,6 +31,7 @@ void calculateSRTF(vector<Process>& processes, vector<GanttBlock>& gantt) {
                     minRem = processes[i].remainingTime;
                     idx = i;
                 } else if (processes[i].remainingTime == minRem) {
+                    // Tie-breaker: Process that arrived earlier goes first
                     if (processes[i].arrivalTime < processes[idx].arrivalTime) idx = i;
                 }
             }
@@ -48,14 +50,8 @@ void calculateSRTF(vector<Process>& processes, vector<GanttBlock>& gantt) {
             cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id << " (Shortest Remaining Time)." << endl;
         }
 
-        // Run for 1 unit of time (preemptive simulation)
+        gantt.push_back({processes[idx].id, currentTime, currentTime + 1});
         processes[idx].remainingTime--;
-        
-        // Check if next process will preempt before adding to Gantt (simplification for visual)
-        if (idx != -1) {
-            gantt.push_back({processes[idx].id, currentTime, currentTime + 1});
-        }
-        
         currentTime++;
 
         if (processes[idx].remainingTime == 0) {
@@ -67,14 +63,10 @@ void calculateSRTF(vector<Process>& processes, vector<GanttBlock>& gantt) {
         }
     }
 
-    // Merge consecutive blocks in Gantt for cleaner display
     vector<GanttBlock> merged;
     for (auto& b : gantt) {
-        if (!merged.empty() && merged.back().pid == b.pid && merged.back().end == b.start) {
-            merged.back().end = b.end;
-        } else {
-            merged.push_back(b);
-        }
+        if (!merged.empty() && merged.back().pid == b.pid && merged.back().end == b.start) merged.back().end = b.end;
+        else merged.push_back(b);
     }
     gantt = merged;
 

@@ -1,13 +1,15 @@
 #include <iostream>
 #include <vector>
 #include <iomanip>
+#include <climits>
+#include <algorithm>
 #include "../../include/algorithms.h"
 
 using namespace std;
 
 void calculateSJF(vector<Process>& processes, vector<GanttBlock>& gantt) {
-    int currentTime = 0, completed = 0;
     int n = processes.size();
+    int currentTime = 0, completed = 0;
     double totalWT = 0, totalTAT = 0, totalRT = 0;
     vector<bool> isCompleted(n, false); 
 
@@ -15,7 +17,7 @@ void calculateSJF(vector<Process>& processes, vector<GanttBlock>& gantt) {
 
     while (completed != n) {
         int shortestIndex = -1;
-        int minBurst = 999999;
+        int minBurst = INT_MAX;
 
         for (int i = 0; i < n; i++) {
             if (processes[i].arrivalTime <= currentTime && !isCompleted[i]) {
@@ -23,13 +25,15 @@ void calculateSJF(vector<Process>& processes, vector<GanttBlock>& gantt) {
                     minBurst = processes[i].burstTime;
                     shortestIndex = i;
                 } else if (processes[i].burstTime == minBurst) {
-                    if (processes[i].arrivalTime < processes[shortestIndex].arrivalTime) shortestIndex = i;
+                    if (processes[i].arrivalTime < processes[shortestIndex].arrivalTime) {
+                        shortestIndex = i;
+                    }
                 }
             }
         }
 
         if (shortestIndex == -1) {
-            gantt.push_back({0, currentTime, currentTime + 1}); // Idle 1 unit
+            gantt.push_back({0, currentTime, currentTime + 1});
             currentTime++;
             continue;
         }
@@ -38,7 +42,8 @@ void calculateSJF(vector<Process>& processes, vector<GanttBlock>& gantt) {
         processes[idx].startTime = currentTime;
         processes[idx].firstStartTime = currentTime;
 
-        cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id << " (Shortest burst)." << endl;
+        cout << "Time " << currentTime << ": CPU selected P" << processes[idx].id 
+             << " (Burst: " << processes[idx].burstTime << "). Reason: Shortest burst time." << endl;
 
         processes[idx].completionTime = currentTime + processes[idx].burstTime;
         processes[idx].turnaroundTime = processes[idx].completionTime - processes[idx].arrivalTime;
