@@ -68,7 +68,6 @@ ChronoScheduler/
 │   ├── Test_Cases.md
 │   └── round_robin_tests.cpp
 └── docs/
-
 ---
 
 ## How to Compile and Run
