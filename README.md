@@ -42,18 +42,13 @@ This is a learning tool first. It is not meant to replace a real OS scheduler.
 
 ## Folder Structure
 
-```text
 ChronoScheduler/
-│
 ├── README.md
 ├── .gitignore
-│
 ├── gui/
 │   └── index.html
-│
 ├── src/
 │   ├── main.cpp
-│   │
 │   ├── algorithms/
 │   │   ├── fcfs.cpp
 │   │   ├── sjf.cpp
@@ -61,22 +56,18 @@ ChronoScheduler/
 │   │   ├── round_robin.cpp
 │   │   ├── preemptive_priority.cpp
 │   │   └── non_preemptive_priority.cpp
-│   │
 │   ├── metrics/
 │   │   └── metrics.cpp
-│   │
 │   └── simulation/
-│
 ├── include/
 │   ├── algorithms.h
 │   ├── process.h
 │   ├── metrics.h
 │   └── httplib.h
-│
 ├── tests/
-│
+│   ├── Test_Cases.md
+│   └── round_robin_tests.cpp
 └── docs/
-```
 
 ---
 
@@ -114,6 +105,11 @@ Open gui/index.html in your web browser.
 | Puza (Leader) | FCFS, SJF, Gantt Chart & CPU Idle tracking, GUI development, PR Reviews & Integration | Comparison Engine, Recommendation engine |
 | Israt | SRTF, Priority Scheduling (Preemptive & Non-Preemptive) | Advanced Decision Explainer (preemption logic), fairness and aging analysis |
 | Anika | Round Robin, shared metrics module (CT/TAT/WT/RT) | What-if experiment lab, test coordination |
+
+**GitHub Evidence:** All contributions are verified via commits and Pull Requests.
+* **Puza's work:** Commits on the `main` branch (FCFS, SJF, GUI, Comparison Engine).
+* **Anika's work:** Pull Request #1 (Round Robin, Metrics, What-If Lab).
+* **Israt's work:** Pull Request #3 (SRTF, Preemptive & Non-Preemptive Priority).
 
 ---
 
