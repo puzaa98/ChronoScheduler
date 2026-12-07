@@ -36,7 +36,7 @@ This is a learning tool first. It is not meant to replace a real OS scheduler.
 - **Backend Logic:** C++
 - **Frontend Interface:** HTML, CSS, JavaScript
 - **Communication:** HTTP Server (using cpp-httplib)
-- **Version control:** Git + GitHub
+- **Version Control:** Git + GitHub
 
 ---
 
@@ -69,54 +69,65 @@ ChronoScheduler/
 │   ├── Test_Cases.md
 │   └── round_robin_tests.cpp
 └── docs/
+```
+
 ---
 
 ## How to Compile and Run
 
-Because this project uses multiple C++ files and a web server, you must compile them all together. 
+Because this project uses multiple C++ files and a web server, you must compile them all together.
 
-Compile:
+**Compile:**
+
+```bash
 g++ src/main.cpp src/algorithms/fcfs.cpp src/algorithms/sjf.cpp src/algorithms/srtf.cpp src/algorithms/round_robin.cpp src/algorithms/preemptive_priority.cpp src/algorithms/non_preemptive_priority.cpp src/metrics/metrics.cpp -o chrono -lws2_32
+```
 
-Run the Server:
+**Run the Server:**
+
+```bash
 .\chrono
-(Keep the terminal open while using the GUI).
+```
 
-Launch the Dashboard:
-Open gui/index.html in your web browser.
+Keep the terminal open while using the GUI.
+
+**Launch the Dashboard:**
+
+Open `gui/index.html` in your web browser.
 
 ---
 
 ## Team
 
-**Department of Computer Science and Engineering**
+**Department of Computer Science and Engineering**  
 **Metropolitan University**
 
 | Role | Name | GitHub |
-|---|---|---|
+| :--- | :--- | :--- |
 | Team Leader | Puza Talukder | [@puzaa98](https://github.com/puzaa98) |
 | Member | Israt Zahan Moumita | [@IsratZahanMoumita](https://github.com/IsratZahanMoumita) |
 | Member | Anika Tasnim | [@anika-tasnim-07](https://github.com/anika-tasnim-07) |
 
 ### Work Division
 
-| Member | Core work | Advanced work |
-|---|---|---|
-| Puza (Leader) | FCFS, SJF, Gantt Chart & CPU Idle tracking, GUI development, PR Reviews & Integration | Comparison Engine, Recommendation engine |
+| Member | Core Work | Advanced Work |
+| :--- | :--- | :--- |
+| Puza (Leader) | FCFS, SJF, Gantt Chart & CPU Idle tracking, GUI development, PR Reviews & Integration | Comparison Engine, Recommendation Engine |
 | Israt | SRTF, Priority Scheduling (Preemptive & Non-Preemptive) | Advanced Decision Explainer (preemption logic), fairness and aging analysis |
 | Anika | Round Robin, shared metrics module (CT/TAT/WT/RT) | What-if experiment lab, test coordination |
 
 **GitHub Evidence:** All contributions are verified via commits and Pull Requests.
-* **Puza's work:** Commits on the `main` branch (FCFS, SJF, GUI, Comparison Engine).
-* **Anika's work:** Pull Request #1 (Round Robin, Metrics, What-If Lab).
-* **Israt's work:** Pull Request #3 (SRTF, Preemptive & Non-Preemptive Priority).
+
+- **Puza's work:** Commits on the main branch (FCFS, SJF, GUI, Comparison Engine).
+- **Anika's work:** Pull Request #1 (Round Robin, Metrics, What-If Lab).
+- **Israt's work:** Pull Request #3 (SRTF, Preemptive & Non-Preemptive Priority).
 
 ---
 
 ## References
 
-1. Silberschatz, A., Galvin, P. B., & Gagne, G. Operating System Concepts, 10th Edition, Wiley.
-2. Stallings, W. Operating Systems: Internals and Design Principles, Pearson.
+1. Silberschatz, A., Galvin, P. B., & Gagne, G. *Operating System Concepts*, 10th Edition, Wiley.
+2. Stallings, W. *Operating Systems: Internals and Design Principles*, Pearson.
 3. Course lectures and lab materials, Operating Systems, Metropolitan University.
 
 ---
@@ -124,5 +135,7 @@ Open gui/index.html in your web browser.
 ## Status
 
 **Complete.** All algorithms, GUI features, comparison tools, and exports are fully implemented and tested.
+
+---
 
 **ChronoScheduler - Visualize. Compare. Optimize.**
