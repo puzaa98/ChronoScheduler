@@ -42,6 +42,7 @@ This is a learning tool first. It is not meant to replace a real OS scheduler.
 
 ## Folder Structure
 
+```text
 ChronoScheduler/
 ├── README.md
 ├── .gitignore
